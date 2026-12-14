@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">整点提醒</string>
+    <string name="app_subtitle">每个整点滴一声提醒</string>
+    <string name="enable_hourly_beep">启用整点提醒</string>
+    <string name="select_ringtone">提醒铃声</string>
+    <string name="select">选择</string>
+    <string name="preview">预览</string>
+    <string name="test_now">立即测试</string>
+    <string name="default_ringtone">系统默认闹钟铃声</string>
+    <string name="hint_text">需要允许"精确闹钟"权限才能在后台准时响铃\n开机后会自动恢复定时</string>
+</resources>

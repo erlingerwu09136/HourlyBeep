@@ -1,0 +1,45 @@
+# Gradle
+.gradle/
+build/
+*/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local configuration
+local.properties
+*.iml
+.idea/
+*.iws
+*.ipr
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Android
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+*.o
+*.so
+*.jar
+*.aar
+
+# Keystore
+*.jks
+*.keystore
+
+# Temp
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+
+# Test reports
+*/test-results/
+*/outputs/code-coverage/
+*/outputs/apk/
+*/outputs/bundle/
