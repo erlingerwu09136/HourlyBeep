@@ -43,3 +43,5 @@ Thumbs.db
 */outputs/code-coverage/
 */outputs/apk/
 */outputs/bundle/
+# 固定 debug 签名 key，需提交
+!app/debug.keystore
