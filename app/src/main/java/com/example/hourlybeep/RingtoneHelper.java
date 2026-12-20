@@ -34,15 +34,12 @@ public class RingtoneHelper {
         return RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
     }
 
-    /** 检查某个 URI 当前是否还能正常读取/播放 */
+    /** 检查某个 URI 当前是否还能正常播放（用 RingtoneManager 实际解析，贴合播放方式） */
     public boolean isUriPlayable(Uri uri) {
         if (uri == null) return false;
         try {
-            // 尝试用 ContentResolver 打开，验证读取权限是否仍有效
-            ContentResolver cr = appContext.getContentResolver();
-            android.os.ParcelFileDescriptor pfd = cr.openFileDescriptor(uri, "r");
-            if (pfd != null) {
-                pfd.close();
+            android.media.Ringtone r = RingtoneManager.getRingtone(appContext, uri);
+            if (r != null) {
                 return true;
             }
         } catch (Exception e) {
