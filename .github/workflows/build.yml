@@ -23,21 +23,16 @@ jobs:
 
       - name: Install Android SDK
         run: |
-          set -x
           mkdir -p $HOME/android-sdk/cmdline-tools
           cd $HOME/android-sdk/cmdline-tools
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdtools.zip
-          ls -la cmdtools.zip
           unzip -q cmdtools.zip
-          ls -la
           mv cmdline-tools latest
-          echo "ANDROID_SDK_ROOT=$HOME/android-sdk" >> $GITHUB_ENV
-          echo "$HOME/android-sdk/cmdline-tools/latest/bin" >> $GITHUB_PATH
-          echo "y" | $HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=$HOME/android-sdk --list_installed
-
-      - name: Install Android Platforms
-        run: |
           echo "y" | $HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=$HOME/android-sdk "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+
+      - name: Create local.properties
+        run: |
+          echo "sdk.dir=$HOME/android-sdk" > $GITHUB_WORKSPACE/local.properties
 
       - name: Build Debug APK
         run: ./gradlew assembleDebug --no-daemon
