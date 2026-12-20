@@ -12,7 +12,7 @@ public class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         String action = intent.getAction();
         if (Intent.ACTION_BOOT_COMPLETED.equals(action)
-                || Intent.ACTION_QUICKBOOT_POWERON.equals(action)) {
+                || "android.intent.action.QUICKBOOT_POWERON".equals(action)) {
             Log.d(TAG, "Boot completed, rescheduling alarms");
             AlarmScheduler.scheduleNextHour(context);
         }
