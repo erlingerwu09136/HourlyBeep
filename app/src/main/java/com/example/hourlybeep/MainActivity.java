@@ -29,6 +29,7 @@ public class MainActivity extends AppCompatActivity {
     private Button btnSelectRingtone;
     private Button btnPreviewRingtone;
     private Button btnTestNow;
+    private Button btnResetRingtone;
     private TextView tvCurrentRingtone;
 
     private final ActivityResultLauncher<Intent> ringtonePickerLauncher =
@@ -74,6 +75,7 @@ public class MainActivity extends AppCompatActivity {
         btnSelectRingtone = findViewById(R.id.btn_select_ringtone);
         btnPreviewRingtone = findViewById(R.id.btn_preview_ringtone);
         btnTestNow = findViewById(R.id.btn_test_now);
+        btnResetRingtone = findViewById(R.id.btn_reset_ringtone);
         tvCurrentRingtone = findViewById(R.id.tv_current_ringtone);
 
         switchEnabled.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -91,6 +93,13 @@ public class MainActivity extends AppCompatActivity {
         btnTestNow.setOnClickListener(v -> {
             Toast.makeText(this, "测试播放...", Toast.LENGTH_SHORT).show();
             alarmScheduler.triggerNow(this);
+        });
+
+        btnResetRingtone.setOnClickListener(v -> {
+            ringtoneHelper.clearCustomRingtone();
+            updateUI();
+            Toast.makeText(this, "已恢复系统默认铃声", Toast.LENGTH_SHORT).show();
+            previewRingtone();
         });
     }
 
@@ -179,6 +188,7 @@ public class MainActivity extends AppCompatActivity {
             btnSelectRingtone.setEnabled(enabled);
             btnPreviewRingtone.setEnabled(enabled);
             btnTestNow.setEnabled(enabled);
+            btnResetRingtone.setEnabled(enabled);
         } catch (Exception e) {
             Log.e(TAG, "updateUI error", e);
         }
