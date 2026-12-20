@@ -107,27 +107,43 @@
                 android:ellipsize="end"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tv_ringtone_label"
-                app:layout_constraintEnd_toStartOf="@id/btn_preview_ringtone"
-                android:layout_marginTop="8dp"
-                android:layout_marginEnd="8dp" />
-
-            <Button
-                android:id="@+id/btn_select_ringtone"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/select"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tv_current_ringtone"
-                android:layout_marginTop="12dp" />
-
-            <Button
-                android:id="@+id/btn_preview_ringtone"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/preview"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tv_current_ringtone"
-                android:layout_marginTop="12dp" />
+                android:layout_marginTop="8dp" />
+
+            <LinearLayout
+                android:id="@+id/ringtone_buttons"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="12dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tv_current_ringtone">
+
+                <Button
+                    android:id="@+id/btn_select_ringtone"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textSize="12sp"
+                    android:text="@string/select_system" />
+
+                <Button
+                    android:id="@+id/btn_custom_ringtone"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textSize="12sp"
+                    android:text="@string/select_custom" />
+
+                <Button
+                    android:id="@+id/btn_preview_ringtone"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textSize="12sp"
+                    android:text="@string/preview" />
+            </LinearLayout>
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.cardview.widget.CardView>
 

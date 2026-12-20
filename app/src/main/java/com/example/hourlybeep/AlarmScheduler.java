@@ -40,6 +40,12 @@ public class AlarmScheduler {
         calendar.add(Calendar.HOUR_OF_DAY, 1); // 下一个整点
 
         long triggerAtMillis = calendar.getTimeInMillis();
+        // 时钟被手动调整等异常情况下，保证目标时间在未来
+        long now = System.currentTimeMillis();
+        while (triggerAtMillis <= now) {
+            calendar.add(Calendar.HOUR_OF_DAY, 1);
+            triggerAtMillis = calendar.getTimeInMillis();
+        }
 
         Log.d(TAG, "Scheduling next hourly beep at: " + calendar.getTime());
 
