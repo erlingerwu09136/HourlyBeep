@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -15,24 +17,24 @@ android {
         versionName = "1.1"
     }
 
-    // 固定 debug 签名：CI/本地每次构建用同一把 key，避免"签名不对"安装失败
     signingConfigs {
-        getByName("debug") {
-            storeFile = file("debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+        create("fixed") {
+            storeFile = file("release-keystore.jks")
+            storePassword = "hourlybeep123"
+            keyAlias = "hourlybeep"
+            keyPassword = "hourlybeep123"
             storeType = "pkcs12"
         }
     }
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("fixed")
         }
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.getByName("fixed")
         }
     }
     compileOptions {
