@@ -16,6 +16,11 @@ public class AlarmReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         Log.d(TAG, "onReceive triggered");
+
+        // 关键：闹钟是一次性的，每次触发后立即调度下一个整点，
+        // 否则只响一次之后就再也不响了
+        AlarmScheduler.scheduleNextHour(context);
+
         RingtoneHelper helper = new RingtoneHelper(context);
         if (!helper.isEnabled()) {
             Log.d(TAG, "Hourly beep disabled, skipping");
