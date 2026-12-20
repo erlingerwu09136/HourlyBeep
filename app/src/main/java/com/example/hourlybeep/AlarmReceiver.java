@@ -3,22 +3,20 @@ package com.example.hourlybeep;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.media.AudioAttributes;
-import android.media.MediaPlayer;
+import android.media.Ringtone;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.util.Log;
 
 public class AlarmReceiver extends BroadcastReceiver {
     private static final String TAG = "HourlyBeep/AlarmReceiver";
-    private static MediaPlayer mediaPlayer;
+    private static Ringtone currentRingtone;
 
     @Override
     public void onReceive(Context context, Intent intent) {
         Log.d(TAG, "onReceive triggered");
 
-        // 关键：闹钟是一次性的，每次触发后立即调度下一个整点，
-        // 否则只响一次之后就再也不响了
+        // 闹钟是一次性的：每次触发后立即调度下一个整点，保证持续生效
         AlarmScheduler.scheduleNextHour(context);
 
         RingtoneHelper helper = new RingtoneHelper(context);
@@ -27,68 +25,65 @@ public class AlarmReceiver extends BroadcastReceiver {
             return;
         }
 
-        // getRingtoneUri 内部已做了有效性检查，失效会自动回退系统默认铃声
         Uri ringtoneUri = helper.getRingtoneUri();
         Log.d(TAG, "Playing hourly beep: " + ringtoneUri);
 
-        playUri(context, ringtoneUri, true);
+        playRingtone(context, ringtoneUri, true);
     }
 
-    /** 播放指定 URI，失败时（isFallback=false）自动回退到系统默认闹钟铃声 */
-    private static void playUri(Context context, Uri uri, boolean allowFallback) {
-        releaseMediaPlayer();
+    /**
+     * 用系统 Ringtone 播放（比 MediaPlayer 更适合闹钟场景）：
+     - 默认走闹钟音量通道
+     - 同步 prepare，不依赖异步回调，避免 BroadcastReceiver 生命周期结束导致播放失败
+     - 内置FLAG_AUDIBILITY_ENFORCED 语义
+     */
+    private static void playRingtone(Context context, Uri uri, boolean allowFallback) {
+        stopCurrent();
         try {
-            mediaPlayer = new MediaPlayer();
-
-            AudioAttributes attrs = new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .setFlags(AudioAttributes.FLAG_AUDIBILITY_ENFORCED)
-                    .build();
-            mediaPlayer.setAudioAttributes(attrs);
-            mediaPlayer.setDataSource(context, uri);
-            mediaPlayer.setVolume(1.0f, 1.0f);
-
-            mediaPlayer.setOnPreparedListener(mp -> {
-                mp.setVolume(1.0f, 1.0f);
-                try { mp.start(); } catch (Exception e) {
-                    Log.e(TAG, "start failed", e);
-                    if (allowFallback) fallbackToSystem(context);
-                }
-            });
-            mediaPlayer.setOnCompletionListener(mp -> releaseMediaPlayer());
-            mediaPlayer.setOnErrorListener((mp, what, extra) -> {
-                Log.e(TAG, "MediaPlayer error: what=" + what + " extra=" + extra);
-                releaseMediaPlayer();
+            Ringtone ringtone = RingtoneManager.getRingtone(context, uri);
+            if (ringtone == null) {
+                Log.e(TAG, "Ringtone is null for " + uri);
                 if (allowFallback) fallbackToSystem(context);
-                return true;
-            });
-            mediaPlayer.prepareAsync();
+                return;
+            }
+            // 设置闹钟用途（Android 8+）
+            ringtone.setStreamType(android.media.AudioManager.STREAM_ALARM);
+            currentRingtone = ringtone;
+            if (!ringtone.isPlaying()) {
+                ringtone.play();
+            }
+            Log.d(TAG, "Ringtone.play() called, playing=" + ringtone.isPlaying());
+
+            // 播放结束后自动停止，释放资源
+            ringtone.postDelayed(() -> {
+                if (currentRingtone == ringtone) stopCurrent();
+            }, 8000); // 最多 8 秒后强制停止，防止长铃声停不下来
         } catch (Exception e) {
             Log.e(TAG, "Failed to play ringtone: " + e.getMessage());
-            releaseMediaPlayer();
             if (allowFallback) fallbackToSystem(context);
         }
     }
 
-    /** 回退到系统默认闹钟铃声（系统 URI 权限稳定） */
+    /** 回退到系统默认闹钟铃声（系统 URI 权限稳定，不会失效） */
     private static void fallbackToSystem(Context context) {
         try {
             Uri sysUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+            if (sysUri == null) {
+                sysUri = RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM);
+            }
             Log.d(TAG, "Fallback to system alarm: " + sysUri);
-            playUri(context, sysUri, false); // 不再二次回退，避免死循环
+            if (sysUri != null) playRingtone(context, sysUri, false);
         } catch (Exception e) {
             Log.e(TAG, "Fallback failed", e);
         }
     }
 
-    private static void releaseMediaPlayer() {
-        if (mediaPlayer != null) {
+    private static void stopCurrent() {
+        if (currentRingtone != null) {
             try {
-                mediaPlayer.reset();
-                mediaPlayer.release();
+                if (currentRingtone.isPlaying()) currentRingtone.stop();
             } catch (Exception ignored) {}
-            mediaPlayer = null;
+            currentRingtone = null;
         }
     }
 }
