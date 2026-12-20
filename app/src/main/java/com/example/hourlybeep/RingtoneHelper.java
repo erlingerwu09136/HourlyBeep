@@ -9,21 +9,36 @@ import android.preference.PreferenceManager;
 public class RingtoneHelper {
     private static final String PREF_RINGTONE_URI = "pref_ringtone_uri";
     private static final String PREF_ENABLED = "pref_enabled";
+    private static final String PREF_ASKED_EXACT = "pref_asked_exact";
 
     private final SharedPreferences prefs;
+    private final Context appContext;
 
     public RingtoneHelper(Context context) {
-        prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        appContext = context.getApplicationContext();
+        prefs = PreferenceManager.getDefaultSharedPreferences(appContext);
     }
 
     /** 获取当前选中的铃声 URI，未设置则返回系统默认闹钟铃声 */
     public Uri getRingtoneUri() {
         String uriString = prefs.getString(PREF_RINGTONE_URI, null);
         if (uriString != null && !uriString.isEmpty()) {
-            return Uri.parse(uriString);
+            try {
+                return Uri.parse(uriString);
+            } catch (Exception e) {
+                // 无效的 URI，回退到默认
+            }
         }
-        return RingtoneManager.getActualDefaultRingtoneUri(
-                null, RingtoneManager.TYPE_ALARM);
+        try {
+            // 必须用真实的 Context，不能传 null
+            Uri defaultUri = RingtoneManager.getActualDefaultRingtoneUri(
+                    appContext, RingtoneManager.TYPE_ALARM);
+            if (defaultUri != null) return defaultUri;
+        } catch (Exception e) {
+            // 某些机型可能获取失败
+        }
+        // 最终回退到系统 Uri
+        return RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
     }
 
     /** 保存选中的铃声 URI */
@@ -41,13 +56,25 @@ public class RingtoneHelper {
         prefs.edit().putBoolean(PREF_ENABLED, enabled).apply();
     }
 
+    /** 是否已引导过精确闹钟权限 */
+    public boolean isAskedExact() {
+        return prefs.getBoolean(PREF_ASKED_EXACT, false);
+    }
+
+    /** 标记已引导过精确闹钟权限 */
+    public void setAskedExact(boolean asked) {
+        prefs.edit().putBoolean(PREF_ASKED_EXACT, asked).apply();
+    }
+
     /** 获取铃声标题（用于显示） */
     public String getRingtoneTitle(Context context, Uri uri) {
         if (uri == null) return context.getString(R.string.default_ringtone);
         try {
-            return RingtoneManager.getRingtone(context, uri).getTitle(context);
+            android.media.Ringtone r = RingtoneManager.getRingtone(context, uri);
+            if (r != null) return r.getTitle(context);
         } catch (Exception e) {
-            return context.getString(R.string.default_ringtone);
+            // 忽略
         }
+        return context.getString(R.string.default_ringtone);
     }
 }
