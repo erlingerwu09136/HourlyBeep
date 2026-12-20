@@ -54,9 +54,10 @@ public class AlarmReceiver extends BroadcastReceiver {
             }
             Log.d(TAG, "Ringtone.play() called, playing=" + ringtone.isPlaying());
 
-            // 播放结束后自动停止，释放资源
-            ringtone.postDelayed(() -> {
-                if (currentRingtone == ringtone) stopCurrent();
+            // 播放结束后自动停止，释放资源（用 Handler 延迟，Ringtone 本身没有 postDelayed）
+            final Ringtone finishedRingtone = ringtone;
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                if (currentRingtone == finishedRingtone) stopCurrent();
             }, 8000); // 最多 8 秒后强制停止，防止长铃声停不下来
         } catch (Exception e) {
             Log.e(TAG, "Failed to play ringtone: " + e.getMessage());
