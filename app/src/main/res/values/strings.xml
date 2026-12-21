@@ -7,6 +7,10 @@
     <string name="preview">预览</string>
     <string name="test_now">立即测试</string>
     <string name="reset_ringtone">恢复默认铃声</string>
+    <string name="status_ok">✓ 定时任务正常，整点会响</string>
+    <string name="status_disabled">提醒未开启，请打开上方开关</string>
+    <string name="status_no_permission">⚠ 缺少精确闹钟权限，整点不会响！点此授权</string>
+    <string name="status_permission_hint">权限丢失请点此重新授权</string>
     <string name="default_ringtone">系统默认闹钟铃声</string>
     <string name="hint_text">需要允许"精确闹钟"权限才能在后台准时响铃\n开机后会自动恢复定时</string>
 </resources>
